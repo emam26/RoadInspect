@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="title description">
+  <title id="title">RoadInspect sample road scene</title>
+  <desc id="description">Illustrated road scene with one pothole and one longitudinal crack for demonstrating review controls. This is a UI fixture, not a dataset image.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#c6e4f2"/><stop offset="1" stop-color="#eef5ef"/></linearGradient>
+    <linearGradient id="asphalt" x2="0" y2="1"><stop stop-color="#515b63"/><stop offset="1" stop-color="#29343c"/></linearGradient>
+    <linearGradient id="shoulder" x2="0" y2="1"><stop stop-color="#739166"/><stop offset="1" stop-color="#4e6846"/></linearGradient>
+    <radialGradient id="hole"><stop stop-color="#141a1e"/><stop offset=".7" stop-color="#222a2e"/><stop offset="1" stop-color="#101518"/></radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect y="180" width="1280" height="540" fill="url(#shoulder)"/>
+  <path d="M392 170H888L1280 720H0Z" fill="url(#asphalt)"/>
+  <path d="M620 185h40l26 535h-92z" fill="#e6d78e" opacity=".9"/>
+  <path d="M629 190h22l11 165h-43zM650 397l8 115h-39l7-115zM671 553l8 167h-78l7-167z" fill="#f5e6a2" opacity=".84"/>
+  <path d="M393 178l-31 56M887 178l31 56" stroke="#f8faf6" stroke-width="9" opacity=".7"/>
+  <path d="M464 487c25-28 93-39 139-24 41 13 55 37 41 65-15 30-75 56-128 49-54-8-82-45-52-90Z" fill="url(#hole)" stroke="#899197" stroke-width="5"/>
+  <path d="M753 316l24 31-15 24 31 27-19 35 23 37-20 35" fill="none" stroke="#171e22" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M762 349l-26 18m56 31 27-11m-41 69-24 13" fill="none" stroke="#20292d" stroke-width="7" stroke-linecap="round"/>
+  <path d="M120 250h130m-102 24h140M1020 257h145m-112 25h130" stroke="#f4f7ef" stroke-width="4" opacity=".35"/>
+  <text x="28" y="52" fill="#21313a" font-family="Arial,sans-serif" font-size="22" font-weight="700">SAMPLE FIXTURE · NOT MODEL OUTPUT</text>
+</svg>
