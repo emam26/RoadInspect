@@ -1,0 +1,40 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Private project memory and scratch work
+/agent.md
+/agent.md.*
+/.scratch/
+/logs/
+
+# Data, generated databases, and model artifacts
+/data/raw/
+/data/processed/
+/data/models/
+/data/*.sqlite3
+/data/*.db
+*.pt
+*.onnx
+*.engine
+*.safetensors
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Frontend
+web/node_modules/
+web/dist/
+web/.vite/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
