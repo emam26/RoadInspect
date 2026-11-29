@@ -20,6 +20,10 @@ Choose one confidence threshold on validation predictions to meet a proposed bud
 
 Stratify pothole recall by object area using a stated size rule, and review representative false negatives and false positives. Report p50/p95 API latency under a stated concurrency and request count with hardware, preprocessing, model, and resolution. Do not claim a resolution benefit unless the matched comparison and measured latency support it.
 
+## Results artifact contract
+
+The API reads `reports/evaluation.json`. Before a valid held-out evaluation exists, publish `available: false` and null metric fields. A completed report uses these top-level fields: `available`, `held_out_country`, `resolution`, `threshold`, `validation_false_detections_per_100`, `holdout_false_detections_per_100`, `pothole_recall`, `map_50_95`, `ap_by_class`, `latency_p50_ms`, `latency_p95_ms`, `model_version`, `split_version`, and `hardware`. Keep detailed per-class/per-size counts, commands, and provenance in a companion report file; do not put unverified or validation-only values in holdout fields.
+
 ## Current data status
 
 The complete upstream archive is larger than the user's 100 MB fetch limit, so it is intentionally not downloaded automatically. The app, data tooling, and training/evaluation commands can be built now; empirical accuracy and latency remain blocked until the user supplies the dataset and a suitable compute environment.

@@ -13,6 +13,7 @@
 /data/raw/
 /data/processed/
 /data/models/
+/data/uploads/
 /data/*.sqlite3
 /data/*.db
 *.pt

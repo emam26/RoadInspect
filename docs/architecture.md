@@ -15,9 +15,11 @@ The browser sends an image to the API. The API validates and normalizes it, runs
 - `POST /api/v1/inspections` (`multipart/form-data`, field `file`): persist a validated upload and its predictions. Returns `inspection_id`, image dimensions, model version, and predictions with stable IDs, class, confidence, and `[x1,y1,x2,y2]` pixel coordinates.
 - `GET /api/v1/inspections`: recent inspection summaries.
 - `GET /api/v1/inspections/{inspection_id}`: saved upload metadata, predictions, and review states.
+- `GET /api/v1/inspections/{inspection_id}/image`: the saved, EXIF-normalized image for reopening a review.
 - `PATCH /api/v1/inspections/{inspection_id}/predictions/{prediction_id}`: set the review decision to `confirmed` or `dismissed`.
 - `GET /api/v1/model-results`: evaluation report, including the held-out country and measured metrics when available. Missing results are represented as unavailable, never as invented values.
-- `GET /api/v1/demo/sample`: explicitly labeled deterministic UI fixture for trying review controls when no trained checkpoint is installed. Fixture output is not a model prediction and is excluded from evaluation.
+- `GET /api/v1/demo/sample`: explicitly labeled deterministic UI fixture for trying review controls when no trained checkpoint is installed. Fixture output is not a model prediction and is excluded from evaluation; it includes `image_url`.
+- `GET /api/v1/demo/sample-image`: static demo image aligned to the fixture boxes.
 
 Uploaded image limit is 20 MiB. Accepted formats are JPEG and PNG. EXIF orientation is applied before inference; boxes are returned in the normalized image coordinate system used by the browser.
 
