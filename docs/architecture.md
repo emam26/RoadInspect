@@ -11,8 +11,8 @@ The browser sends an image to the API. The API validates and normalizes it, runs
 
 ## API v1
 
-- `GET /api/v1/health`: service readiness and whether a detector is loaded.
-- `POST /api/v1/inspections` (`multipart/form-data`, field `file`): persist a validated upload and its predictions. Returns `inspection_id`, image dimensions, model version, and predictions with stable IDs, class, confidence, and `[x1,y1,x2,y2]` pixel coordinates.
+- `GET /api/v1/health`: service readiness, whether a detector is loaded, and the server-reported hardware string when available.
+- `POST /api/v1/inspections` (`multipart/form-data`, field `file`): persist a validated upload and its predictions. Returns `inspection_id`, image dimensions, model version, `image_url`, and predictions with stable IDs, class, confidence, review status, and `bbox: {x1,y1,x2,y2}` in original-image pixel coordinates.
 - `GET /api/v1/inspections`: recent inspection summaries.
 - `GET /api/v1/inspections/{inspection_id}`: saved upload metadata, predictions, and review states.
 - `GET /api/v1/inspections/{inspection_id}/image`: the saved, EXIF-normalized image for reopening a review.

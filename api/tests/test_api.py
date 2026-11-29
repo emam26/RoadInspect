@@ -65,6 +65,7 @@ def test_health_and_real_upload_exposes_checkpoint_blocker(tmp_path: Path) -> No
     assert health.status_code == 200
     assert health.json()["model_loaded"] is False
     assert health.json()["status"] == "degraded"
+    assert isinstance(health.json()["hardware"], str)
 
     response = client.post(
         "/api/v1/inspections",
@@ -191,6 +192,20 @@ def test_model_results_are_unavailable_until_a_report_exists_then_use_flat_schem
                 "pothole_recall": 0.73,
                 "map_50_95": 0.41,
                 "ap_by_class": [{"class_name": "Pothole", "ap_50_95": 0.52}],
+                "resolution_comparison": [
+                    {
+                        "resolution": 640,
+                        "model_version": "test",
+                        "threshold": 0.37,
+                        "validation_false_detections_per_100": 24.2,
+                        "holdout_false_detections_per_100": 31.0,
+                        "pothole_recall": 0.73,
+                        "map_50_95": 0.41,
+                        "ap_by_class": {"Pothole": {"ap_50_95": 0.52}},
+                        "latency_p50_ms": 44.0,
+                        "latency_p95_ms": 82.0,
+                    }
+                ],
                 "latency_p50_ms": 44.0,
                 "latency_p95_ms": 82.0,
                 "model_version": "test",
@@ -204,6 +219,10 @@ def test_model_results_are_unavailable_until_a_report_exists_then_use_flat_schem
     assert available["available"] is True
     assert available["held_out_country"] == "Japan"
     assert available["pothole_recall"] == 0.73
+    assert available["ap_by_class"] == [{"class_name": "Pothole", "ap_50_95": 0.52}]
+    assert available["resolution_comparison"][0]["ap_by_class"] == [
+        {"class_name": "Pothole", "ap_50_95": 0.52}
+    ]
 
 
 def test_prediction_must_belong_to_inspection(tmp_path: Path) -> None:

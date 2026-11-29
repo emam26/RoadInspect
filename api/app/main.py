@@ -14,6 +14,7 @@ from __future__ import annotations
 import io
 import json
 import math
+import platform
 import re
 import sqlite3
 import uuid
@@ -53,6 +54,7 @@ MODEL_RESULTS_FIELDS = (
     "pothole_recall",
     "map_50_95",
     "ap_by_class",
+    "resolution_comparison",
     "latency_p50_ms",
     "latency_p95_ms",
     "model_version",
@@ -63,6 +65,24 @@ MODEL_RESULTS_FIELDS = (
 
 def _utc_now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def _server_hardware() -> str:
+    """Return a compact server-side hardware fingerprint for latency provenance."""
+    parts = [platform.platform()]
+    processor = platform.processor().strip()
+    if processor:
+        parts.append(processor)
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            parts.append(torch.cuda.get_device_name(0))
+        else:
+            parts.append("CPU inference")
+    except Exception:
+        parts.append("GPU details unavailable")
+    return " · ".join(parts)
 
 
 def _raise_api_error(status_code: int, code: str, message: str) -> None:
@@ -259,6 +279,7 @@ def _unavailable_results(message: str) -> dict[str, Any]:
         "pothole_recall": None,
         "map_50_95": None,
         "ap_by_class": [],
+        "resolution_comparison": [],
         "latency_p50_ms": None,
         "latency_p95_ms": None,
         "model_version": None,
@@ -282,17 +303,43 @@ def _read_model_results(path: Path) -> dict[str, Any]:
             result["message"] = str(report.get("message") or "Evaluation results are not available.")
         else:
             result["message"] = report.get("message")
-            ap = result.get("ap_by_class")
-            if isinstance(ap, dict):
-                result["ap_by_class"] = [
-                    {"class_name": str(class_name), "ap_50_95": value}
-                    for class_name, value in ap.items()
-                ]
-            elif not isinstance(ap, list):
-                result["ap_by_class"] = []
+            result["ap_by_class"] = _normalize_class_ap(result.get("ap_by_class"))
+            comparison = result.get("resolution_comparison")
+            result["resolution_comparison"] = [
+                {
+                    **row,
+                    "ap_by_class": _normalize_class_ap(row.get("ap_by_class")),
+                }
+                for row in comparison
+                if isinstance(row, dict) and isinstance(row.get("resolution"), (int, str))
+            ] if isinstance(comparison, list) else []
         return result
     except (OSError, UnicodeError, json.JSONDecodeError):
         return _unavailable_results("The evaluation report could not be read.")
+
+
+def _normalize_class_ap(value: Any) -> list[dict[str, Any]]:
+    """Accept detailed code-keyed metrics or the flat share-safe API shape."""
+    if isinstance(value, dict):
+        rows = []
+        for class_name, metric in value.items():
+            ap = metric.get("ap_50_95") if isinstance(metric, dict) else metric
+            rows.append({"class_name": str(class_name), "ap_50_95": ap})
+        return rows
+    if isinstance(value, list):
+        rows = []
+        for metric in value:
+            if not isinstance(metric, dict):
+                continue
+            class_name = metric.get("class_name", metric.get("class_code"))
+            if class_name is None:
+                continue
+            ap = metric.get("ap_50_95", metric.get("ap"))
+            if isinstance(ap, dict):
+                ap = ap.get("ap_50_95")
+            rows.append({"class_name": str(class_name), "ap_50_95": ap})
+        return rows
+    return []
 
 
 def _inference_threshold(settings: Settings) -> float:
@@ -327,6 +374,7 @@ def create_app(settings: Settings | None = None, detector: Detector | None = Non
     app.state.settings = configured
     app.state.detector = loaded_detector
     app.state.model_error = model_error
+    app.state.hardware = _server_hardware()
 
     app.add_middleware(
         CORSMiddleware,
@@ -344,6 +392,7 @@ def create_app(settings: Settings | None = None, detector: Detector | None = Non
             "status": "ok" if is_loaded else "degraded",
             "model_loaded": is_loaded,
             "model_version": model.version if is_loaded else None,
+            "hardware": app.state.hardware,
             "message": None if is_loaded else app.state.model_error,
         }
 

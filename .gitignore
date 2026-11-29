@@ -33,6 +33,7 @@ venv/
 web/node_modules/
 web/dist/
 web/.vite/
+web/*.tsbuildinfo
 
 # OS/editor
 .DS_Store

@@ -73,7 +73,7 @@ class UltralyticsDetector:
         with checkpoint.open("rb") as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(chunk)
-        self.version = f"{checkpoint.name}@{digest.hexdigest()[:12]}"
+        self.version = f"{checkpoint.stem}@sha256:{digest.hexdigest()[:12]}"
         self.confidence = confidence
         self.image_size = image_size
 

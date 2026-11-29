@@ -60,11 +60,33 @@ class HealthOut(APIModel):
     status: Literal["ok", "degraded"]
     model_loaded: bool
     model_version: str | None = None
+    hardware: str | None = None
     message: str | None = None
 
 
 class ReviewIn(APIModel):
     decision: Literal["confirmed", "dismissed"]
+
+
+class ClassAP(APIModel):
+    class_name: str
+    ap_50_95: float | None = None
+
+
+class ResolutionResult(APIModel):
+    resolution: int | str
+    model_version: str | None = None
+    threshold: float | None = None
+    validation_false_detections_per_100: float | None = None
+    holdout_false_detections_per_100: float | None = None
+    pothole_recall: float | None = None
+    map_50_95: float | None = None
+    ap_by_class: list[ClassAP] = Field(default_factory=list)
+    latency_p50_ms: float | None = None
+    latency_p95_ms: float | None = None
+    latency_hardware: str | None = None
+    latency_request_count: int | None = None
+    latency_concurrency: int | None = None
 
 
 class ModelResultsOut(APIModel):
@@ -76,7 +98,8 @@ class ModelResultsOut(APIModel):
     holdout_false_detections_per_100: float | None = None
     pothole_recall: float | None = None
     map_50_95: float | None = None
-    ap_by_class: list[dict[str, object]] = Field(default_factory=list)
+    ap_by_class: list[ClassAP] = Field(default_factory=list)
+    resolution_comparison: list[ResolutionResult] = Field(default_factory=list)
     latency_p50_ms: float | None = None
     latency_p95_ms: float | None = None
     model_version: str | None = None
